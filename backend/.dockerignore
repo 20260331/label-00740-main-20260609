@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Data (mounted as volume)
+data/*.db
+
+# Tests
+tests/
+*.test.py
+pytest.ini
+
+# Docs
+*.md
+docs/
