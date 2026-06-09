@@ -9,35 +9,25 @@ from models.stock import StockMinuteData
 
 
 def get_trade_time_from_minute(minute_index: int) -> str:
-    """将分钟序号转换为交易时间字符串"""
+    """将分钟序号转换为交易时间字符串
+
+    与 ``services.akshare_service.get_minute_index`` 严格互为反函数：
+    - 上午时段：09:31 → 1，09:59 → 29，10:00 → 30 …… 11:30 → 120
+    - 下午时段：13:00 → 121，13:59 → 180，14:00 → 181 …… 14:59 → 240
+    """
     if minute_index <= 0 or minute_index > 240:
         return ""
-    
-    # 1-60: 09:31 - 10:30
-    if minute_index <= 60:
-        hour = 9 if minute_index <= 30 else 10
-        minute = (minute_index + 30) % 60 if minute_index <= 30 else minute_index - 30
-        if minute_index <= 30:
-            minute = minute_index + 30
-        else:
-            minute = minute_index - 30
-        return f"{hour:02d}:{minute:02d}"
-    
-    # 61-120: 10:31 - 11:30
+
     if minute_index <= 120:
-        offset = minute_index - 60
-        hour = 10 if offset <= 30 else 11
-        minute = offset if offset <= 30 else offset - 30
-        return f"{hour:02d}:{minute:02d}"
-    
-    # 121-180: 13:00 - 13:59
-    if minute_index <= 180:
-        minute = minute_index - 121
-        return f"13:{minute:02d}"
-    
-    # 181-240: 14:00 - 14:59
-    minute = minute_index - 181
-    return f"14:{minute:02d}"
+        # 上午时段：09:30 + minute_index 分钟
+        total_minutes = 9 * 60 + 30 + minute_index
+    else:
+        # 下午时段：13:00 + (minute_index - 121) 分钟
+        total_minutes = 13 * 60 + (minute_index - 121)
+
+    hour = total_minutes // 60
+    minute = total_minutes % 60
+    return f"{hour:02d}:{minute:02d}"
 
 
 def fetch_minute_data_for_analysis(
