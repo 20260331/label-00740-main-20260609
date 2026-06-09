@@ -12,32 +12,15 @@ def get_trade_time_from_minute(minute_index: int) -> str:
     """将分钟序号转换为交易时间字符串"""
     if minute_index <= 0 or minute_index > 240:
         return ""
-    
-    # 1-60: 09:31 - 10:30
-    if minute_index <= 60:
-        hour = 9 if minute_index <= 30 else 10
-        minute = (minute_index + 30) % 60 if minute_index <= 30 else minute_index - 30
-        if minute_index <= 30:
-            minute = minute_index + 30
-        else:
-            minute = minute_index - 30
-        return f"{hour:02d}:{minute:02d}"
-    
-    # 61-120: 10:31 - 11:30
+
     if minute_index <= 120:
-        offset = minute_index - 60
-        hour = 10 if offset <= 30 else 11
-        minute = offset if offset <= 30 else offset - 30
-        return f"{hour:02d}:{minute:02d}"
-    
-    # 121-180: 13:00 - 13:59
-    if minute_index <= 180:
-        minute = minute_index - 121
-        return f"13:{minute:02d}"
-    
-    # 181-240: 14:00 - 14:59
-    minute = minute_index - 181
-    return f"14:{minute:02d}"
+        total_minutes = 570 + minute_index
+    else:
+        total_minutes = 659 + minute_index
+
+    hour = total_minutes // 60
+    minute = total_minutes % 60
+    return f"{hour:02d}:{minute:02d}"
 
 
 def fetch_minute_data_for_analysis(
